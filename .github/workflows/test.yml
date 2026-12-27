@@ -1,0 +1,21 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        k3s: [v1.33.5-k3s1, v1.34.2-k3s1]
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m venv .venv && .venv/bin/pip install -q .
+      - run: .venv/bin/python test_rollproof.py
+      - run: .venv/bin/python test_server.py
+        env:
+          ROLLPROOF_TEST_IMAGE: rancher/k3s:${{ matrix.k3s }}

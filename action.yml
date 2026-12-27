@@ -1,0 +1,35 @@
+name: rollproof
+description: Comment on a pull request with what its Kubernetes changes will do to the running cluster
+branding:
+  icon: anchor
+  color: blue
+inputs:
+  paths:
+    description: Charts, kustomizations or directories with manifests, separated by spaces
+    required: true
+  args:
+    description: More arguments, such as "--values prod.yaml --allow downtime"
+    default: ""
+  comment:
+    description: Comment on the pull request. Needs "pull-requests write" permission
+    default: "true"
+  token:
+    description: Token used to comment
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - name: Install rollproof
+      shell: bash
+      run: |
+        python3 -m venv "$RUNNER_TEMP/rollproof-venv"
+        "$RUNNER_TEMP/rollproof-venv/bin/pip" install -q "$GITHUB_ACTION_PATH"
+    - name: Check the changes
+      shell: bash
+      run: PATH="$RUNNER_TEMP/rollproof-venv/bin:$PATH" "$GITHUB_ACTION_PATH/action.sh"
+      env:
+        PATHS: ${{ inputs.paths }}
+        ARGS: ${{ inputs.args }}
+        COMMENT: ${{ inputs.comment }}
+        GH_TOKEN: ${{ inputs.token }}
+        PR: ${{ github.event.pull_request.number }}
