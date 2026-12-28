@@ -95,6 +95,8 @@ One finding from those charts: in 2020 the argo-events chart marked its CRDs wit
 `crd-install`, which Helm 3 ignores. That removes them from the release, so Helm deletes them on upgrade, together
 with every object of these types. The diff only shows a new annotation.
 
+[BACKTEST.md](BACKTEST.md) shows it on 15 upgrades that failed for real users: it names the object in 13 of them.
+
 ## Limits
 
 - The rules match Kubernetes 1.33 and later. Older versions refuse a little more.
