@@ -34,7 +34,7 @@ The exit code is 1 when there is an error, so it can gate a pull request.
 ## Use
 
 ```
-pipx install manifestproof
+pipx install git+https://github.com/a-kash-singh/manifestproof
 
 manifestproof check PATH...                 # the working tree against the point where the branch left origin/main
 manifestproof check PATH --against v1.2.0   # or any other git revision
