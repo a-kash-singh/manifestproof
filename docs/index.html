@@ -99,11 +99,11 @@ CustomResourceDefinition/sensors.argoproj.io
 <h2>Use it</h2>
 <div class="two">
 <div><h3>On your machine</h3><p>Needs <a href="https://docs.astral.sh/uv/">uv</a>, and Helm or kubectl for charts and kustomizations.</p>
-<pre class="box" tabindex="0">uvx --from git+https://github.com/a-kash-singh/manifestproof manifestproof check charts/shop \
+<pre class="box" tabindex="0">uvx manifestproof check charts/shop \
   --against origin/main</pre>
 <p>Or compare what is installed with the new chart.</p>
 <pre class="box" tabindex="0">helm get manifest shop |
-  uvx --from git+https://github.com/a-kash-singh/manifestproof manifestproof diff - charts/shop \
+  uvx manifestproof diff - charts/shop \
   --release shop</pre></div>
 <div><h3>On every pull request</h3><p>Posts one comment and keeps it up to date.</p>
 <pre class="box" tabindex="0">on: pull_request
