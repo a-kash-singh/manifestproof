@@ -1,4 +1,4 @@
-"""rollproof: tells what a Kubernetes upgrade will do, from the old and the new manifests."""
+"""manifestproof: tells what a Kubernetes upgrade will do, from the old and the new manifests."""
 import argparse
 import json
 import math
@@ -567,7 +567,7 @@ def at_revision(path, ref):
     where = path if path.is_dir() else path.parent
     top = Path(run("git", "rev-parse", "--show-toplevel", cwd=where).decode().strip())
     base = run("git", "merge-base", ref, "HEAD", cwd=top).decode().strip()
-    copy = Path(tempfile.mkdtemp(prefix="rollproof-"))
+    copy = Path(tempfile.mkdtemp(prefix="manifestproof-"))
     archive = copy / "archive.tar"
     archive.write_bytes(run("git", "archive", base, cwd=top))
     shutil.unpack_archive(archive, copy / "tree", "tar", **({"filter": "data"} if sys.version_info >= (3, 12) else {}))
@@ -587,7 +587,7 @@ def show(findings, style):
         return json.dumps(findings, indent=2)
     total = f"{errors} error{'s' * (errors != 1)}, {warnings} warning{'s' * (warnings != 1)}"
     if style == "markdown":
-        lines = [f"### rollproof: {total}", ""]
+        lines = [f"### manifestproof: {total}", ""]
         serious = [f for f in findings if f["level"] != "info"]
         if serious:
             cell = lambda t: t.replace("|", "\\|").replace("\n", " ")  # noqa: E731
@@ -604,7 +604,7 @@ def show(findings, style):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="rollproof", description="Tells what a Kubernetes upgrade will do, before you run it.")
+    parser = argparse.ArgumentParser(prog="manifestproof", description="Tells what a Kubernetes upgrade will do, before you run it.")
     commands = parser.add_subparsers(dest="command", required=True)
     diff = commands.add_parser("diff", help="compare two sets of rendered manifests")
     diff.add_argument("old", help="file, directory, chart or kustomization, or - for stdin")
@@ -635,7 +635,7 @@ def main(argv=None):
         if not old and not new:
             raise Failure("no Kubernetes objects found")
     except (Failure, OSError) as e:
-        print(f"rollproof: {e}", file=sys.stderr)
+        print(f"manifestproof: {e}", file=sys.stderr)
         return 2
     finally:
         for copy in copies:

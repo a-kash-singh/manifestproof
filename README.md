@@ -1,15 +1,15 @@
-# rollproof
+# manifestproof
 
 Tells what a Kubernetes upgrade will do, before you merge it.
 
 A diff shows which lines change. It does not tell you that the API server will refuse the change, that Helm
-will delete a volume, or that a Service has no pods for a minute. rollproof compares the old and the new
+will delete a volume, or that a Service has no pods for a minute. manifestproof compares the old and the new
 manifests and says that. It needs no cluster and no credentials.
 
-[See six examples with real output](https://a-kash-singh.github.io/rollproof/)
+[See six examples with real output](https://a-kash-singh.github.io/manifestproof/)
 
 ```
-$ rollproof diff old.yaml new.yaml
+$ manifestproof diff old.yaml new.yaml
 
 ERROR [rejected] StatefulSet/db
   the upgrade fails: volumeClaimTemplates[data].resources.requests.storage can not change
@@ -34,12 +34,12 @@ The exit code is 1 when there is an error, so it can gate a pull request.
 ## Use
 
 ```
-pipx install rollproof
+pipx install git+https://github.com/a-kash-singh/manifestproof
 
-rollproof check PATH...                 # the working tree against the point where the branch left origin/main
-rollproof check PATH --against v1.2.0   # or any other git revision
-rollproof diff old.yaml new.yaml        # two rendered files, directories, charts or kustomizations
-helm get manifest shop | rollproof diff - charts/shop --release shop    # what is installed against the chart
+manifestproof check PATH...                 # the working tree against the point where the branch left origin/main
+manifestproof check PATH --against v1.2.0   # or any other git revision
+manifestproof diff old.yaml new.yaml        # two rendered files, directories, charts or kustomizations
+helm get manifest shop | manifestproof diff - charts/shop --release shop    # what is installed against the chart
 ```
 
 A path is a Helm chart (needs `helm`), a kustomization (needs `kubectl`), or a directory with manifests.
@@ -74,11 +74,11 @@ permissions:
   contents: read
   pull-requests: write
 jobs:
-  rollproof:
+  manifestproof:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: a-kash-singh/rollproof@v1
+      - uses: a-kash-singh/manifestproof@v1
         with:
           paths: charts/shop
           args: --values prod.yaml

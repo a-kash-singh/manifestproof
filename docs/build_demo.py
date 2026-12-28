@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-import rollproof as rp
+import manifestproof as rp
 
 DEPLOY = """apiVersion: apps/v1
 kind: Deployment

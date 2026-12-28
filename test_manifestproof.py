@@ -1,4 +1,4 @@
-"""Run: python test_rollproof.py"""
+"""Run: python test_manifestproof.py"""
 import json
 import os
 import subprocess
@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-import rollproof as rp
+import manifestproof as rp
 
 DEPLOY = """
 apiVersion: apps/v1

@@ -1,4 +1,4 @@
-name: rollproof
+name: manifestproof
 description: Comment on a pull request with what its Kubernetes changes will do to the running cluster
 branding:
   icon: anchor
@@ -19,14 +19,14 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Install rollproof
+    - name: Install manifestproof
       shell: bash
       run: |
-        python3 -m venv "$RUNNER_TEMP/rollproof-venv"
-        "$RUNNER_TEMP/rollproof-venv/bin/pip" install -q "$GITHUB_ACTION_PATH"
+        python3 -m venv "$RUNNER_TEMP/manifestproof-venv"
+        "$RUNNER_TEMP/manifestproof-venv/bin/pip" install -q "$GITHUB_ACTION_PATH"
     - name: Check the changes
       shell: bash
-      run: PATH="$RUNNER_TEMP/rollproof-venv/bin:$PATH" "$GITHUB_ACTION_PATH/action.sh"
+      run: PATH="$RUNNER_TEMP/manifestproof-venv/bin:$PATH" "$GITHUB_ACTION_PATH/action.sh"
       env:
         PATHS: ${{ inputs.paths }}
         ARGS: ${{ inputs.args }}

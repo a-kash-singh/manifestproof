@@ -9,9 +9,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 import yaml
 
-import rollproof as rp
+import manifestproof as rp
 
-IMAGE = os.environ.get("ROLLPROOF_TEST_IMAGE", "rancher/k3s:v1.34.2-k3s1")
+IMAGE = os.environ.get("MANIFESTPROOF_TEST_IMAGE", "rancher/k3s:v1.34.2-k3s1")
 POD = {"metadata": {"labels": {"app": "x", "tier": "a"}}, "spec": {"containers": [{"name": "c", "image": "nginx:1"}]}}
 JOB_POD = {"metadata": {"labels": {"app": "x"}}, "spec": {"restartPolicy": "Never", "containers": [{"name": "c", "image": "nginx:1"}]}}
 VCT = {"metadata": {"name": "data"}, "spec": {"accessModes": ["ReadWriteOnce"], "resources": {"requests": {"storage": "1Gi"}}}}
@@ -128,7 +128,7 @@ def build(number, base, path, value):
 
 
 def main():
-    folder = tempfile.mkdtemp(prefix="rollproof-test-")
+    folder = tempfile.mkdtemp(prefix="manifestproof-test-")
     config = os.path.join(folder, "config")
     box = subprocess.run(["docker", "run", "-d", "--rm", "--privileged", "-p", "127.0.0.1::6443", IMAGE, "server", "--disable-agent", "--disable=traefik,metrics-server,local-storage,coredns,servicelb"],
                          check=True, capture_output=True, text=True).stdout.strip()
@@ -149,7 +149,7 @@ def main():
         ours = [f["message"] for f in findings if f["code"] == "rejected"]
         if bool(second.returncode) != bool(ours):
             shown = "removed" if value is GONE else value
-            return f"{base} {path}={shown}: server {'refuses: ' + second.stderr.strip()[-260:] if second.returncode else 'accepts'}, rollproof says {ours}"
+            return f"{base} {path}={shown}: server {'refuses: ' + second.stderr.strip()[-260:] if second.returncode else 'accepts'}, manifestproof says {ours}"
 
     try:
         port = subprocess.run(["docker", "port", box, "6443"], check=True, capture_output=True, text=True).stdout.strip().rpartition(":")[2]

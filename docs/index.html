@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>rollproof demo</title>
+<title>manifestproof demo</title>
 <meta name="viewport" content="width=device-width">
 <meta name="description" content="See what a Kubernetes upgrade will do to the running cluster, before you merge it. Six examples with real output.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230b5c66'/><path d='M4 8l3 3 5-6' fill='none' stroke='white' stroke-width='2'/></svg>">
@@ -48,9 +48,9 @@ summary{cursor:pointer;min-height:44px;padding:10px 0}
 </head>
 <body>
 <header class="band top"><div class="in">
-<nav><b>rollproof</b><a href="#use">Use it</a><a href="https://github.com/a-kash-singh/rollproof">GitHub</a></nav>
+<nav><b>manifestproof</b><a href="#use">Use it</a><a href="https://github.com/a-kash-singh/manifestproof">GitHub</a></nav>
 <h1>The YAML is valid. The upgrade still breaks.</h1>
-<p>rollproof compares the old and the new manifests and tells you what the upgrade will do to the running cluster. It needs no cluster access.</p>
+<p>manifestproof compares the old and the new manifests and tells you what the upgrade will do to the running cluster. It needs no cluster access.</p>
 </div></header>
 
 <main>
@@ -65,13 +65,13 @@ summary{cursor:pointer;min-height:44px;padding:10px 0}
 <div class="side" aria-live="polite">
 <div class="runs">
 <div><p>The diff</p><div class="big" id="lines"></div></div>
-<div><p>rollproof</p><div class="big" id="verdict"></div></div>
+<div><p>manifestproof</p><div class="big" id="verdict"></div></div>
 </div>
 <div id="found"></div>
 </div>
 </div>
 <noscript><p>The examples need JavaScript. The README on GitHub describes every check.</p></noscript>
-<p class="note">Recorded output of rollproof on small example manifests.</p>
+<p class="note">Recorded output of manifestproof on small example manifests.</p>
 </div></section>
 
 <section class="band"><div class="in">
@@ -89,7 +89,7 @@ summary{cursor:pointer;min-height:44px;padding:10px 0}
 <div><h2>It catches a real one</h2>
 <p>In 2020 the argo-events Helm chart marked its CRDs with a hook that <a href="https://helm.sh/docs/chart_best_practices/custom_resource_definitions/">Helm 3 no longer supports</a>. They dropped out of the release, and Helm deletes what drops out.</p>
 <p>We repeated this with a small chart on a real cluster: Helm reported "deployed", and the CRD and its object were gone.</p></div>
-<div><pre class="box" tabindex="0" aria-label="rollproof output">ERROR [data-loss]
+<div><pre class="box" tabindex="0" aria-label="manifestproof output">ERROR [data-loss]
 CustomResourceDefinition/sensors.argoproj.io
   every Sensor object in the cluster
   is removed with it</pre></div>
@@ -99,11 +99,11 @@ CustomResourceDefinition/sensors.argoproj.io
 <h2>Use it</h2>
 <div class="two">
 <div><h3>On your machine</h3><p>Needs <a href="https://docs.astral.sh/uv/">uv</a>, and Helm or kubectl for charts and kustomizations.</p>
-<pre class="box" tabindex="0">uvx rollproof check charts/shop \
+<pre class="box" tabindex="0">uvx --from git+https://github.com/a-kash-singh/manifestproof manifestproof check charts/shop \
   --against origin/main</pre>
 <p>Or compare what is installed with the new chart.</p>
 <pre class="box" tabindex="0">helm get manifest shop |
-  uvx rollproof diff - charts/shop \
+  uvx --from git+https://github.com/a-kash-singh/manifestproof manifestproof diff - charts/shop \
   --release shop</pre></div>
 <div><h3>On every pull request</h3><p>Posts one comment and keeps it up to date.</p>
 <pre class="box" tabindex="0">on: pull_request
@@ -111,11 +111,11 @@ permissions:
   contents: read
   pull-requests: write
 jobs:
-  rollproof:
+  manifestproof:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: a-kash-singh/rollproof@v1
+      - uses: a-kash-singh/manifestproof@v1
         with:
           paths: charts/shop</pre></div>
 </div></div></section>
@@ -127,7 +127,7 @@ jobs:
 <li>Whether requests really fail also depends on how your app starts and stops.</li>
 <li>Its rules match Kubernetes 1.33 and later. Older versions refuse a little more.</li>
 </ul>
-<p><a href="https://github.com/a-kash-singh/rollproof">Source and documentation on GitHub</a>, MIT license.</p>
+<p><a href="https://github.com/a-kash-singh/manifestproof">Source and documentation on GitHub</a>, MIT license.</p>
 </div></section>
 </main>
 <script src="results.js"></script>
