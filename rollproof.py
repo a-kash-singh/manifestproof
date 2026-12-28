@@ -85,7 +85,7 @@ def parse(text, namespace="default", source="input"):
             docs = doc["items"] + docs
             continue
         obj = Obj(doc, namespace)
-        if obj.name:
+        if obj.name and obj.annotations.get("helm.sh/hook") != "crd-install":  # Helm 3 and later ignore these
             objects[obj.key] = obj
     return objects
 
@@ -406,7 +406,7 @@ class Check:
                 elif number in was and was[number] != target and any(int(target) in port_numbers(o) for o in after) \
                         and any(port_numbers(o) for o in running) and not any(int(target) in port_numbers(o) for o in running):
                     self.add("warning", "traffic-gap", new, f"port {number} now goes to {target}, but the running pods listen on {was[number]}. Requests to them fail during the rollout",
-                             "Name the container port and use the name as targetPort: each pod then gets its own number.")
+                             "Name the container port in one release, use the name as targetPort in the next, and then change the number.")
 
     def routes(self):
         """Ingress and Gateway API backends."""

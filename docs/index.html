@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>rollproof demo</title>
+<meta name="viewport" content="width=device-width">
+<meta name="description" content="See what a Kubernetes upgrade will do to the running cluster, before you merge it. Six examples with real output.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230b5c66'/><path d='M4 8l3 3 5-6' fill='none' stroke='white' stroke-width='2'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b1020,#eceffa);--soft:light-dark(#4a5270,#a9b2d0);
+--zone:light-dark(#ebf6f6,#10262a);--line:light-dark(#bfdcde,#234248);--blue:#0b5c66;--link:light-dark(#0b5c66,#7fd3dc);
+--bad:light-dark(#b8141f,#ff8f8f);--warn:light-dark(#865200,#f2bd62);--good:light-dark(#0b6b3a,#6fd8a0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:19ch}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:19px}
+p{margin:0;max-width:68ch}a{color:var(--link)}
+pre,code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:14px}pre{margin:0;overflow-x:auto;line-height:1.6}code{overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto;display:grid;gap:24px}
+.top{background:var(--blue);color:#fff}.top a{color:#fff}.top .in{gap:20px}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}nav b{font:600 20px "Space Grotesk",sans-serif;margin-right:auto}nav a{padding:10px 0}
+.top p{font-size:18px}
+.zone{background:var(--zone)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;text-align:left}
+:focus-visible{outline:3px solid light-dark(#0b1020,#fff);outline-offset:2px}
+#pick{display:flex;flex-wrap:wrap;gap:8px}#pick button{padding:8px 16px;border:1px solid var(--line);background:var(--bg);border-radius:4px}
+#pick button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.demo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden}
+.side{padding:24px;display:grid;gap:18px;align-content:start}.side+.side{border-left:1px solid var(--line)}
+#mode{display:flex;border-bottom:1px solid var(--line);gap:24px}#mode button{padding:8px 0;color:var(--soft);border-bottom:3px solid transparent}
+#mode button[aria-pressed=true]{color:var(--ink);border-color:var(--link);font-weight:600}
+#diff{min-height:180px}
+.runs{display:grid;grid-template-columns:1fr 1fr;gap:16px}.runs p{color:var(--soft);font-size:15px}.big{font-size:clamp(24px,3vw,38px);margin-top:4px}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+#found{display:grid;gap:16px}#found:empty{display:none}#found div{border-top:1px solid var(--line);padding-top:14px}#found b{font-weight:600}
+#found pre{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}.cols p{color:var(--soft);margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px 48px}.two>div{display:grid;gap:14px;align-content:start}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:16px}
+.note{color:var(--soft);font-size:15px}ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:75ch}
+summary{cursor:pointer;min-height:44px;padding:10px 0}
+@media(max-width:820px){.demo,.two{grid-template-columns:minmax(0,1fr)}.side+.side{border-left:0;border-top:1px solid var(--line)}.cols{grid-template-columns:1fr 1fr}.side{padding:18px 16px}#diff{min-height:0}}
+@media(max-width:520px){.cols{grid-template-columns:1fr}.runs{gap:12px}}
+#diff .add{color:var(--good)}#diff .del{color:var(--bad)}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+<nav><b>rollproof</b><a href="#use">Use it</a><a href="https://github.com/a-kash-singh/rollproof">GitHub</a></nav>
+<h1>The YAML is valid. The upgrade still breaks.</h1>
+<p>rollproof compares the old and the new manifests and tells you what the upgrade will do to the running cluster. It needs no cluster access.</p>
+</div></header>
+
+<main>
+<section class="band zone" aria-label="Examples"><div class="in">
+<div id="pick" role="group" aria-label="Pick a change"></div>
+<div class="demo">
+<div class="side">
+<div id="mode" role="group" aria-label="Version"><button type="button" id="risky">Risky</button><button type="button" id="fixed">Fixed</button></div>
+<p id="why"></p>
+<pre id="diff" tabindex="0" aria-label="Diff of the manifests"></pre>
+</div>
+<div class="side" aria-live="polite">
+<div class="runs">
+<div><p>The diff</p><div class="big" id="lines"></div></div>
+<div><p>rollproof</p><div class="big" id="verdict"></div></div>
+</div>
+<div id="found"></div>
+</div>
+</div>
+<noscript><p>The examples need JavaScript. The README on GitHub describes every check.</p></noscript>
+<p class="note">Recorded output of rollproof on small example manifests.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What it looks for</h2>
+<div class="cols">
+<div><h3>Refused changes</h3><p>Selectors, volume claims, Jobs and other fields that can not change once the object exists.</p></div>
+<div><h3>Lost data</h3><p>Volume claims, namespaces and custom resource types that are deleted with their contents.</p></div>
+<div><h3>Lost requests</h3><p>Services with no ready pods during the rollout, or no pods at all.</p></div>
+<div><h3>Pods that can not start</h3><p>Config, secrets and keys that are removed but still used.</p></div>
+<div><h3>Old config</h3><p>Changed values that running pods never see, because nothing restarts them.</p></div>
+<div><h3>Stuck maintenance</h3><p>Disruption budgets that make node drains and cluster upgrades hang.</p></div>
+</div></div></section>
+
+<section class="band zone"><div class="in two">
+<div><h2>It catches a real one</h2>
+<p>In 2020 the argo-events Helm chart marked its CRDs with a hook that <a href="https://helm.sh/docs/chart_best_practices/custom_resource_definitions/">Helm 3 no longer supports</a>. They dropped out of the release, and Helm deletes what drops out.</p>
+<p>We repeated this with a small chart on a real cluster: Helm reported "deployed", and the CRD and its object were gone.</p></div>
+<div><pre class="box" tabindex="0" aria-label="rollproof output">ERROR [data-loss]
+CustomResourceDefinition/sensors.argoproj.io
+  every Sensor object in the cluster
+  is removed with it</pre></div>
+</div></section>
+
+<section class="band" id="use"><div class="in">
+<h2>Use it</h2>
+<div class="two">
+<div><h3>On your machine</h3><p>Needs <a href="https://docs.astral.sh/uv/">uv</a>, and Helm or kubectl for charts and kustomizations.</p>
+<pre class="box" tabindex="0">uvx --from git+https://github.com/a-kash-singh/rollproof \
+  rollproof check charts/shop \
+  --against origin/main</pre>
+<p>Or compare what is installed with the new chart.</p>
+<pre class="box" tabindex="0">helm get manifest shop |
+  rollproof diff - charts/shop \
+  --release shop</pre></div>
+<div><h3>On every pull request</h3><p>Posts one comment and keeps it up to date.</p>
+<pre class="box" tabindex="0">on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  rollproof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: a-kash-singh/rollproof@main
+        with:
+          paths: charts/shop</pre></div>
+</div></div></section>
+
+<section class="band zone"><div class="in">
+<h2>What it cannot tell you</h2>
+<ul>
+<li>It sees manifests, not the cluster. Manual changes, admission policies and quotas are unknown to it.</li>
+<li>Whether requests really fail also depends on how your app starts and stops.</li>
+<li>Its rules match Kubernetes 1.33 and later. Older versions refuse a little more.</li>
+</ul>
+<p><a href="https://github.com/a-kash-singh/rollproof">Source and documentation on GitHub</a>, MIT license.</p>
+</div></section>
+</main>
+<script src="results.js"></script>
+<script>{
+const $ = id => document.getElementById(id);
+const add = (parent, tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; parent.append(e); return e; };
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+let pick = 0, mode = 'risky';
+const show = () => {
+  const ex = DEMO[pick], run = ex[mode], count = level => run.findings.filter(f => f.level === level).length;
+  [...$('pick').children].forEach((b, i) => b.setAttribute('aria-pressed', i === pick));
+  for (const m of ['risky', 'fixed']) $(m).setAttribute('aria-pressed', m === mode);
+  $('why').textContent = mode === 'risky' ? ex.why : ex.how;
+  $('diff').replaceChildren();
+  for (const line of run.diff) add($('diff'), 'span', line + '\n', { '+': 'add', '-': 'del' }[line[0]]);
+  $('lines').textContent = plural(run.diff.filter(l => l[0] !== ' ').length, 'line');
+  const errors = count('error'), warnings = count('warning');
+  $('verdict').textContent = errors ? plural(errors, 'error') : warnings ? plural(warnings, 'warning') : 'Passes';
+  $('verdict').className = 'big ' + (errors ? 'bad' : warnings ? 'warn' : 'good');
+  $('found').replaceChildren();
+  for (const f of run.findings) {
+    const box = add($('found'), 'div', ''), p = add(box, 'p', '');
+    add(p, 'b', { error: 'Error: ', warning: 'Warning: ', info: 'Info: ' }[f.level], { error: 'bad', warning: 'warn' }[f.level]);
+    add(p, 'code', f.code + ' ' + f.object);
+    add(box, 'p', f.message);
+    if (f.fix) add(box, 'p', f.fix, 'note');
+  }
+};
+DEMO.forEach((ex, i) => { const b = add($('pick'), 'button', ex.title); b.type = 'button'; b.onclick = () => { pick = i; mode = 'risky'; show(); }; });
+for (const m of ['risky', 'fixed']) $(m).onclick = () => { mode = m; show(); };
+show();
+}</script>
+</body>
+</html>

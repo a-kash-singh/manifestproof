@@ -65,6 +65,12 @@ spec:
   template: {metadata: {labels: {app: db}}, spec: {containers: [{name: db, image: "db:1"}]}}
   volumeClaimTemplates: [{metadata: {name: data}, spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 1Gi}}}}]
 """
+CRD = """
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata: {name: toys.example.com}
+spec: {group: example.com, scope: Namespaced, names: {plural: toys, kind: Toy}, versions: [{name: v1, served: true, storage: true}]}
+"""
 HPA = """
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
@@ -127,6 +133,7 @@ CASES = [
     ("StatefulSet renamed", [STS], [STS.replace("{name: db}", "{name: db2}")], ["data-loss StatefulSet/db"]),
     ("StatefulSet scales down with whenScaled", [STS], [STS.replace("replicas: 3", "replicas: 1\n  persistentVolumeClaimRetentionPolicy: {whenScaled: Delete}")], ["data-loss StatefulSet/db"]),
     ("autoscaler added", ALL, ALL + [HPA], ["drain-blocked PodDisruptionBudget/api", "scale-reset Deployment/api"]),
+    ("CRD becomes a hook that Helm ignores", [CRD], [CRD.replace("{name: toys.example.com}", "{name: toys.example.com, annotations: {helm.sh/hook: crd-install}}")], ["data-loss CustomResourceDefinition/toys.example.com"]),
     ("List", ALL, [json.dumps({"apiVersion": "v1", "kind": "List", "items": [o.doc for o in rp.parse("---".join(ALL)).values()]})], []),
 ]
 

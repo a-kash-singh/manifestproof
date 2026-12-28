@@ -6,6 +6,8 @@ A diff shows which lines change. It does not tell you that the API server will r
 will delete a volume, or that a Service has no pods for a minute. rollproof compares the old and the new
 manifests and says that. It needs no cluster and no credentials.
 
+[See six examples with real output](https://a-kash-singh.github.io/rollproof/)
+
 ```
 $ rollproof diff old.yaml new.yaml
 
@@ -89,7 +91,7 @@ jobs:
   tried on a current API server, and all 801 got the same answer from both.
 - The traffic findings were checked with live rollouts while a client sent requests.
 
-One finding from those charts: in 2021 a release of the argo-events chart marked its CRDs with the hook
+One finding from those charts: in 2020 the argo-events chart marked its CRDs with the hook
 `crd-install`, which Helm 3 ignores. That removes them from the release, so Helm deletes them on upgrade, together
 with every object of these types. The diff only shows a new annotation.
 
