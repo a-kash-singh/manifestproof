@@ -1,6 +1,6 @@
 [project]
 name = "rollproof"
-version = "0.1.0"
+version = "1.0.0"
 description = "Tells what a Kubernetes upgrade will do, before you merge it"
 readme = "README.md"
 requires-python = ">=3.10"

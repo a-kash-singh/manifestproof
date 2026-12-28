@@ -34,7 +34,7 @@ The exit code is 1 when there is an error, so it can gate a pull request.
 ## Use
 
 ```
-pipx install git+https://github.com/a-kash-singh/rollproof
+pipx install rollproof
 
 rollproof check PATH...                 # the working tree against the point where the branch left origin/main
 rollproof check PATH --against v1.2.0   # or any other git revision
@@ -78,7 +78,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: a-kash-singh/rollproof@main
+      - uses: a-kash-singh/rollproof@v1
         with:
           paths: charts/shop
           args: --values prod.yaml
