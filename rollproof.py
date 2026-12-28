@@ -595,7 +595,7 @@ def show(findings, style):
             lines += [f"| {f['level']} `{f['code']}` | `{f['object']}` | {cell(f['message'])}. {cell(f['fix'])} |" for f in serious]
         info = [f for f in findings if f["level"] == "info"]
         if info:
-            lines += ["", f"<details><summary>{len(info)} workloads restart</summary>", ""] + [f"- `{f['object']}`: {f['message']}" for f in info] + ["", "</details>"]
+            lines += ["", f"<details><summary>For information: {len(info)}</summary>", ""] + [f"- `{f['object']}`: {f['message']}" for f in info] + ["", "</details>"]
         return "\n".join(lines)
     lines = []
     for f in findings:
